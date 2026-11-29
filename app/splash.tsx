@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { obterSessaoValida } from '../utils/sessao';
 
 const PALAVRAS_SLOGAN = ['Aprenda.', 'Planeje.', 'Conquiste.'];
 const DURACAO_FADE = 700;
@@ -36,6 +37,16 @@ export default function Splash() {
   const [opacidadesPalavras] = useState(() => PALAVRAS_SLOGAN.map(() => new Animated.Value(0)));
   const [posicoesPalavras] = useState(() => PALAVRAS_SLOGAN.map(() => new Animated.Value(0)));
   const [progresso] = useState(() => new Animated.Value(0));
+
+  const navegarAposAbertura = useCallback(async () => {
+    try {
+      const sessaoAtiva = await obterSessaoValida();
+      router.replace(sessaoAtiva ? '/(tabs)' : '/intro');
+    } catch (erro) {
+      console.error('Não foi possível verificar a sessão durante a abertura:', erro);
+      router.replace('/intro');
+    }
+  }, [router]);
 
   useEffect(() => {
     const animacoesPalavras = opacidadesPalavras.map((opacidade, indice) =>
@@ -112,7 +123,7 @@ export default function Splash() {
 
     sequenciaAbertura.start(({ finished }) => {
       if (finished) {
-        router.replace('/intro');
+        void navegarAposAbertura();
       }
     });
     Animated.timing(progresso, {
@@ -135,6 +146,7 @@ export default function Splash() {
     posicoesPalavras,
     progresso,
     router,
+    navegarAposAbertura,
   ]);
 
   return (

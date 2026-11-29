@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export const unstable_settings = {
   // A primeira tela que aparece quando o app abre.
-  initialRouteName: 'splash',
+  initialRouteName: 'index',
 };
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
@@ -40,6 +40,7 @@ export default function RootLayout() {
               animationDuration: 300,
             }}
           >
+            <Stack.Screen name="index" options={{ animation: 'fade' }} />
             <Stack.Screen name="splash" options={{ animation: 'fade' }} />
             <Stack.Screen name="intro" options={{ animation: 'fade' }} />
             <Stack.Screen name="login" options={{ animation: 'fade' }} />

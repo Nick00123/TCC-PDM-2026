@@ -1,10 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const urlSupabaseConfigurada = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const chaveAnonimaConfigurada = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+export function sanitizarVariavelAmbiente(valor: string | undefined): string {
+  return (valor ?? '').trim().replace(/^['"]+|['"]+$/g, '').trim();
+}
 
-export const SUPABASE_URL: string = urlSupabaseConfigurada ?? '';
-export const SUPABASE_ANON_KEY: string = chaveAnonimaConfigurada ?? '';
+export const SUPABASE_URL = sanitizarVariavelAmbiente(
+  process.env.EXPO_PUBLIC_SUPABASE_URL
+).replace(/\/+$/, '');
+export const SUPABASE_ANON_KEY = sanitizarVariavelAmbiente(
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
+);
 
 function validarConfiguracaoSupabase(): void {
   const variaveisAusentes: string[] = [];

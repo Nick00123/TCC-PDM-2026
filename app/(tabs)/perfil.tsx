@@ -29,6 +29,7 @@ import {
     headersPublicos,
     obterUsuarioDaSessao,
     removerSessao,
+    sanitizarVariavelAmbiente,
 } from '../../utils/sessao';
 import { estiloEntradaCascata, useAnimacaoCascata, useAnimacaoModal } from '../../utils/animacoes';
 import { enviarFotoPerfil, obterUrlFotoPerfil } from '../../utils/storagePerfil';
@@ -434,7 +435,7 @@ export default function Perfil() {
         <TouchableOpacity
           style={styles.contactButton}
           onPress={() => {
-            const email = process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
+            const email = sanitizarVariavelAmbiente(process.env.EXPO_PUBLIC_SUPPORT_EMAIL);
             if (!email) {
               Alert.alert('Contato indisponível', 'O e-mail de suporte não está configurado.');
               return;
@@ -450,7 +451,9 @@ export default function Perfil() {
         <TouchableOpacity
           style={styles.contactButton}
           onPress={() => {
-            const numero = process.env.EXPO_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, '');
+            const numero = sanitizarVariavelAmbiente(
+              process.env.EXPO_PUBLIC_WHATSAPP_NUMBER
+            ).replace(/\D/g, '');
             if (!numero) {
               Alert.alert('Contato indisponível', 'O número do WhatsApp não está configurado.');
               return;
