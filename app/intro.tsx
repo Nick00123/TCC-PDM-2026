@@ -36,7 +36,7 @@ const RECURSOS_APRESENTACAO = [
 export default function Intro() {
   const router = useRouter();
 
-  const { fadeAnimTop, animacoes } = useAnimacaoCascata(RECURSOS_APRESENTACAO.length, 200, 120);
+  const { fadeAnimTop, animacoes } = useAnimacaoCascata(RECURSOS_APRESENTACAO.length, 220, 140);
   const [fadeAnimCta] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function Intro() {
           return (
             <Animated.View
               key={recursoAtual.titulo}
-              style={[styles.card, estiloEntradaCascata(animacoes[index])]}
+              style={[styles.card, estiloEntradaCascata(animacoes[index], 28)]}
             >
               <View style={styles.cardIcone}>{recursoAtual.icone}</View>
               <View style={styles.cardInfo}>
@@ -127,7 +127,7 @@ export default function Intro() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#6CB299' },
-  content: { padding: 20, paddingBottom: 36, paddingTop: 45 },
+  content: { padding: 20, paddingBottom: 36, paddingTop: 78 },
   top: { alignItems: 'center', marginBottom: 16 },
   logoContainer: {
     width: 80,

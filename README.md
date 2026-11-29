@@ -31,6 +31,7 @@ O app foi desenvolvido com **Expo**, **React Native** e **TypeScript**. A autent
 
 | Tela | O que você encontra |
 | --- | --- |
+| **Abertura** (`/splash`) | Animação inicial da marca antes da apresentação |
 | **Apresentação** (`/intro`) | Introdução ao app e acesso ao login ou cadastro |
 | **Autenticação** (`/login`) | Login, criação de conta e solicitação de redefinição de senha |
 | **Redefinir senha** (`/reset`) | Atualização de senha por link de recuperação |

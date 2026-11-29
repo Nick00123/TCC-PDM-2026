@@ -47,10 +47,14 @@ export function useAnimacaoCascata(
 }
 
 // Compartilha o movimento vertical usado na entrada em cascata dos cards.
-export function estiloEntradaCascata(animacao: Animated.Value) {
+export function estiloEntradaCascata(animacao: Animated.Value, deslocamentoInicial = 16) {
   return {
     opacity: animacao,
-    transform: [{ translateY: animacao.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }],
+    transform: [
+      {
+        translateY: animacao.interpolate({ inputRange: [0, 1], outputRange: [deslocamentoInicial, 0] }),
+      },
+    ],
   };
 }
 

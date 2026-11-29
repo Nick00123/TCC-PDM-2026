@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 
 export const unstable_settings = {
   // A primeira tela que aparece quando o app abre.
-  initialRouteName: 'intro',
+  initialRouteName: 'splash',
 };
 
 // Define a pilha de navegação inicial e as transições entre telas principais.
@@ -18,7 +18,8 @@ export default function RootLayout() {
               animationDuration: 300,
             }}
           >
-            <Stack.Screen name="intro" />
+            <Stack.Screen name="splash" options={{ animation: 'fade' }} />
+            <Stack.Screen name="intro" options={{ animation: 'fade' }} />
             <Stack.Screen name="login" options={{ animation: 'fade' }} />
             <Stack.Screen name="reset" options={{ animation: 'fade' }} />
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
