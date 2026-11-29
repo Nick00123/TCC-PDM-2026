@@ -82,6 +82,8 @@ EXPO_PUBLIC_WHATSAPP_NUMBER=5511999999999
 
 Os valores de URL e chave pública ficam nas configurações de API do Supabase. Variáveis com prefixo `EXPO_PUBLIC_` são incluídas no app; **não coloque chaves secretas ou `service_role` nelas**.
 
+Para builds na nuvem, cadastre `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` nas variáveis do ambiente **preview** do EAS. `EXPO_PUBLIC_SUPPORT_EMAIL` e `EXPO_PUBLIC_WHATSAPP_NUMBER` são opcionais e habilitam os atalhos de contato no perfil.
+
 ### 3. Preparar o Supabase
 
 O projeto Supabase precisa ter as tabelas, políticas de acesso e recursos usados pelo app configurados. O bucket `avatars` é usado para fotos de perfil, e a Edge Function `bright-endpoint` é usada pela análise personalizada.
