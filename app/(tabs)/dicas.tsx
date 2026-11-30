@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { Brain, DollarSign, Play, Puzzle, RefreshCw, Ruler, Search, Shield, TrendingUp, X } from 'lucide-react-native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, ImageBackground, Linking, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, ImageBackground, KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import type { Dica, Meta, Transacao, Video } from '../../types';
 import { buscarMetas, buscarTransacoes, executarRequisicaoRest, solicitarAnaliseFinanceiraDaIA, buscarVideos } from '../../utils/requisicoes';
 import { headersAutenticados, obterUsuarioDaSessao } from '../../utils/sessao';
@@ -201,7 +201,15 @@ const carregarVideos = useCallback(async () => {
   const { estiloAnimado: estiloModalAnimado } = useAnimacaoModal(dicaAberta !== null);
 
   return (
-    <ScrollView style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.keyboardContainer}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        style={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+      >
 
       {/* Cabeçalho */}
       <View style={styles.header}>
@@ -407,11 +415,13 @@ const carregarVideos = useCallback(async () => {
         </View>
       </Modal>
 
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardContainer: { flex: 1 },
   container: { flex: 1, backgroundColor: '#F5F5F5' },
   header: {
     backgroundColor: '#fff',

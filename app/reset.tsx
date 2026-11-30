@@ -1,6 +1,17 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Animated, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  Animated,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+} from 'react-native';
 import { estiloEntradaCascata, useAnimacaoCascata } from '../utils/animacoes';
 import { endpointAuth, headersPublicos } from '../utils/sessao';
 
@@ -79,29 +90,39 @@ export default function RedefinirSenha() {
   };
 
   return (
-    <View style={styles.container}>
-      <Animated.View style={[styles.card, estiloEntradaCascata(animacoesCartao[0])]}>
-        <Text style={styles.titulo}>Redefinir senha</Text>
-        <Text style={styles.subtitulo}>Escolha uma nova senha para sua conta.</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Nova senha"
-          secureTextEntry
-          value={senha}
-          onChangeText={setSenha}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Confirmar nova senha"
-          secureTextEntry
-          value={confirmacaoSenha}
-          onChangeText={setConfirmacaoSenha}
-        />
-        <Pressable style={styles.botao} onPress={atualizarSenha} disabled={salvando}>
-          <Text style={styles.botaoTexto}>{salvando ? 'Salvando...' : 'Atualizar senha'}</Text>
-        </Pressable>
-      </Animated.View>
-    </View>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        contentContainerStyle={styles.conteudo}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        showsVerticalScrollIndicator={false}
+      >
+        <Animated.View style={[styles.card, estiloEntradaCascata(animacoesCartao[0])]}>
+          <Text style={styles.titulo}>Redefinir senha</Text>
+          <Text style={styles.subtitulo}>Escolha uma nova senha para sua conta.</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Nova senha"
+            secureTextEntry
+            value={senha}
+            onChangeText={setSenha}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Confirmar nova senha"
+            secureTextEntry
+            value={confirmacaoSenha}
+            onChangeText={setConfirmacaoSenha}
+          />
+          <Pressable style={styles.botao} onPress={atualizarSenha} disabled={salvando}>
+            <Text style={styles.botaoTexto}>{salvando ? 'Salvando...' : 'Atualizar senha'}</Text>
+          </Pressable>
+        </Animated.View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -109,6 +130,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#7DC1A8',
+  },
+  conteudo: {
+    flexGrow: 1,
     justifyContent: 'center',
     padding: 24,
   },

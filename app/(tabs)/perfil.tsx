@@ -29,6 +29,7 @@ import {
     headersPublicos,
     obterUsuarioDaSessao,
     removerSessao,
+    sanitizarVariavelAmbiente,
 } from '../../utils/sessao';
 import { estiloEntradaCascata, useAnimacaoCascata, useAnimacaoModal } from '../../utils/animacoes';
 import { enviarFotoPerfil, obterUrlFotoPerfil } from '../../utils/storagePerfil';
@@ -357,7 +358,15 @@ export default function Perfil() {
   };
 
   return (
-    <ScrollView style={[styles.container, coresTema.container]}>
+    <KeyboardAvoidingView
+      style={styles.keyboardContainer}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        style={[styles.container, coresTema.container]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+      >
       {/* Card do usuário */}
       <Animated.View style={[styles.cardUsuario, estiloEntradaCascata(animacoesCartoesPerfil[0]), { backgroundColor: '#1A9E75' }]}>
         <View style={styles.avatar}>
@@ -434,7 +443,7 @@ export default function Perfil() {
         <TouchableOpacity
           style={styles.contactButton}
           onPress={() => {
-            const email = process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
+            const email = sanitizarVariavelAmbiente(process.env.EXPO_PUBLIC_SUPPORT_EMAIL);
             if (!email) {
               Alert.alert('Contato indisponível', 'O e-mail de suporte não está configurado.');
               return;
@@ -450,7 +459,9 @@ export default function Perfil() {
         <TouchableOpacity
           style={styles.contactButton}
           onPress={() => {
-            const numero = process.env.EXPO_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, '');
+            const numero = sanitizarVariavelAmbiente(
+              process.env.EXPO_PUBLIC_WHATSAPP_NUMBER
+            ).replace(/\D/g, '');
             if (!numero) {
               Alert.alert('Contato indisponível', 'O número do WhatsApp não está configurado.');
               return;
@@ -569,6 +580,7 @@ export default function Perfil() {
               style={styles.editorPerfilConteudo}
               contentContainerStyle={styles.editorPerfilConteudoInterno}
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
               showsVerticalScrollIndicator={false}
             >
               <TouchableOpacity
@@ -679,11 +691,13 @@ export default function Perfil() {
           </Animated.View>
         </View>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardContainer: { flex: 1 },
   container: { flex: 1, backgroundColor: '#F5F5F5' },
   cardUsuario: {
     backgroundColor: '#1A9E75',

@@ -1,14 +1,28 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const urlSupabaseConfigurada = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const chaveAnonimaConfigurada = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-
-if (!urlSupabaseConfigurada || !chaveAnonimaConfigurada) {
-  throw new Error('Variáveis de ambiente do Supabase não configuradas.');
+export function sanitizarVariavelAmbiente(valor: string | undefined): string {
+  return (valor ?? '').trim().replace(/^['"]+|['"]+$/g, '').trim();
 }
 
-export const SUPABASE_URL: string = urlSupabaseConfigurada;
-export const SUPABASE_ANON_KEY: string = chaveAnonimaConfigurada;
+export const SUPABASE_URL = sanitizarVariavelAmbiente(
+  process.env.EXPO_PUBLIC_SUPABASE_URL
+).replace(/\/+$/, '');
+export const SUPABASE_ANON_KEY = sanitizarVariavelAmbiente(
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
+);
+
+function validarConfiguracaoSupabase(): void {
+  const variaveisAusentes: string[] = [];
+
+  if (!SUPABASE_URL) variaveisAusentes.push('EXPO_PUBLIC_SUPABASE_URL');
+  if (!SUPABASE_ANON_KEY) variaveisAusentes.push('EXPO_PUBLIC_SUPABASE_ANON_KEY');
+
+  if (variaveisAusentes.length > 0) {
+    throw new Error(
+      `Configure as variáveis do Supabase antes de usar autenticação e dados: ${variaveisAusentes.join(', ')}.`
+    );
+  }
+}
 
 const CHAVE_SESSAO = '@edufinance:sessao-http';
 // Renovo um pouco antes de vencer para evitar erro no meio de uma requisição.
@@ -41,6 +55,8 @@ let renovacaoEmAndamento: Promise<Sessao | null> | null = null;
 // Monta os cabeçalhos usados em chamadas que não exigem uma sessão autenticada.
 // Não recebe argumentos; retorna a chave pública e o tipo de conteúdo JSON.
 export function headersPublicos(): Record<string, string> {
+  validarConfiguracaoSupabase();
+
   // Esses headers são suficientes para chamadas públicas do Supabase.
   return {
     apikey: SUPABASE_ANON_KEY,
@@ -51,12 +67,14 @@ export function headersPublicos(): Record<string, string> {
 // Monta o endpoint de autenticação a partir do caminho informado.
 // Recebe o caminho da rota e retorna a URL completa de autenticação.
 export function endpointAuth(caminhoEndpoint: string): string {
+  validarConfiguracaoSupabase();
   return `${SUPABASE_URL}/auth/v1/${caminhoEndpoint}`;
 }
 
 // Monta o endpoint REST a partir do caminho informado.
 // Recebe o caminho da consulta e retorna a URL completa da API REST.
 export function endpointRest(caminhoEndpoint: string): string {
+  validarConfiguracaoSupabase();
   return `${SUPABASE_URL}/rest/v1/${caminhoEndpoint}`;
 }
 
@@ -114,6 +132,8 @@ export async function removerSessao(): Promise<void> {
 // Renova a sessão com o refresh token e salva o novo access token.
 // Recebe a sessão atual; retorna a sessão renovada ou a versão mais recente salva.
 async function renovarSessao(sessao: Sessao): Promise<Sessao | null> {
+  validarConfiguracaoSupabase();
+
   // Uso o refresh token para conseguir um access token novo.
   const respostaDaApi = await fetch(
     `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
@@ -188,6 +208,8 @@ export async function obterUsuarioDaSessao(): Promise<Sessao['user'] | null> {
 // Cria cabeçalhos autenticados com o access token da sessão válida.
 // Não recebe argumentos; retorna os cabeçalhos ou lança erro se não houver login.
 export async function headersAutenticados(): Promise<Record<string, string>> {
+  validarConfiguracaoSupabase();
+
   // Esse header identifica a conta que está fazendo a requisição.
   const sessao = await obterSessaoValida();
 

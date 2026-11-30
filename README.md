@@ -31,6 +31,7 @@ O app foi desenvolvido com **Expo**, **React Native** e **TypeScript**. A autent
 
 | Tela | O que você encontra |
 | --- | --- |
+| **Abertura** (`/splash`) | Animação inicial da marca antes da apresentação |
 | **Apresentação** (`/intro`) | Introdução ao app e acesso ao login ou cadastro |
 | **Autenticação** (`/login`) | Login, criação de conta e solicitação de redefinição de senha |
 | **Redefinir senha** (`/reset`) | Atualização de senha por link de recuperação |
@@ -80,6 +81,8 @@ EXPO_PUBLIC_WHATSAPP_NUMBER=5511999999999
 ```
 
 Os valores de URL e chave pública ficam nas configurações de API do Supabase. Variáveis com prefixo `EXPO_PUBLIC_` são incluídas no app; **não coloque chaves secretas ou `service_role` nelas**.
+
+Para builds na nuvem, cadastre `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` nas variáveis do ambiente **preview** do EAS. `EXPO_PUBLIC_SUPPORT_EMAIL` e `EXPO_PUBLIC_WHATSAPP_NUMBER` são opcionais e habilitam os atalhos de contato no perfil.
 
 ### 3. Preparar o Supabase
 
