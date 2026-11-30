@@ -358,7 +358,15 @@ export default function Perfil() {
   };
 
   return (
-    <ScrollView style={[styles.container, coresTema.container]}>
+    <KeyboardAvoidingView
+      style={styles.keyboardContainer}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        style={[styles.container, coresTema.container]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+      >
       {/* Card do usuário */}
       <Animated.View style={[styles.cardUsuario, estiloEntradaCascata(animacoesCartoesPerfil[0]), { backgroundColor: '#1A9E75' }]}>
         <View style={styles.avatar}>
@@ -572,6 +580,7 @@ export default function Perfil() {
               style={styles.editorPerfilConteudo}
               contentContainerStyle={styles.editorPerfilConteudoInterno}
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
               showsVerticalScrollIndicator={false}
             >
               <TouchableOpacity
@@ -682,11 +691,13 @@ export default function Perfil() {
           </Animated.View>
         </View>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardContainer: { flex: 1 },
   container: { flex: 1, backgroundColor: '#F5F5F5' },
   cardUsuario: {
     backgroundColor: '#1A9E75',

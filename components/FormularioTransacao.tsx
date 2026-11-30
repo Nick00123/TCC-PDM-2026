@@ -1,5 +1,16 @@
 import { X } from 'lucide-react-native';
-import { Animated, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Animated,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useAnimacaoModal } from '../utils/animacoes';
 
 type Props = {
@@ -25,35 +36,50 @@ export default function FormularioTransacao({ tipo, valor, descricao, categoria,
 
   return (
     <Modal visible={visivel} animationType="fade" transparent onRequestClose={fechar}>
-      <View style={styles.overlay}><Animated.View style={[styles.card, estiloAnimado]}>
-        <View style={styles.header}>
-          <Text style={styles.titulo}>{tipo === 'receita' ? 'Nova Receita' : 'Nova Despesa'}</Text>
-          <TouchableOpacity onPress={fechar} disabled={salvando}><X size={22} color="#666" /></TouchableOpacity>
-        </View>
-        <Text style={styles.label}>Valor (R$)</Text>
-        {/* Os campos são controlados pela tela de transações. */}
-        <TextInput style={styles.inputValor} placeholder="0,00" keyboardType="decimal-pad" value={valor} onChangeText={setValor} />
-        <Text style={styles.label}>Descrição</Text>
-        <TextInput style={styles.input} placeholder="Ex: Mercado" value={descricao} onChangeText={setDescricao} />
-        <Text style={styles.label}>Categoria</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categorias}>
-          {/* Cada categoria vira um botãozinho para selecionar. */}
-          {categorias.map((categoriaAtual) => (
-            <TouchableOpacity key={categoriaAtual} style={[styles.chip, categoria === categoriaAtual && styles.chipAtivo]} onPress={() => setCategoria(categoriaAtual)}>
-              <Text style={[styles.chipTexto, categoria === categoriaAtual && styles.chipTextoAtivo]}>{categoriaAtual}</Text>
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          style={styles.modalScroll}
+          contentContainerStyle={styles.modalScrollContent}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          showsVerticalScrollIndicator={false}
+        >
+          <Animated.View style={[styles.card, estiloAnimado]}>
+            <View style={styles.header}>
+              <Text style={styles.titulo}>{tipo === 'receita' ? 'Nova Receita' : 'Nova Despesa'}</Text>
+              <TouchableOpacity onPress={fechar} disabled={salvando}><X size={22} color="#666" /></TouchableOpacity>
+            </View>
+            <Text style={styles.label}>Valor (R$)</Text>
+            {/* Os campos são controlados pela tela de transações. */}
+            <TextInput style={styles.inputValor} placeholder="0,00" keyboardType="decimal-pad" value={valor} onChangeText={setValor} />
+            <Text style={styles.label}>Descrição</Text>
+            <TextInput style={styles.input} placeholder="Ex: Mercado" value={descricao} onChangeText={setDescricao} />
+            <Text style={styles.label}>Categoria</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categorias}>
+              {/* Cada categoria vira um botãozinho para selecionar. */}
+              {categorias.map((categoriaAtual) => (
+                <TouchableOpacity key={categoriaAtual} style={[styles.chip, categoria === categoriaAtual && styles.chipAtivo]} onPress={() => setCategoria(categoriaAtual)}>
+                  <Text style={[styles.chipTexto, categoria === categoriaAtual && styles.chipTextoAtivo]}>{categoriaAtual}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TouchableOpacity style={[styles.salvar, { backgroundColor: tipo === 'receita' ? '#0D9488' : '#E11D48' }]} onPress={salvar} disabled={salvando}>
+              <Text style={styles.salvarTexto}>{salvando ? 'Salvando...' : `✓ Adicionar ${tipo === 'receita' ? 'Receita' : 'Despesa'}`}</Text>
             </TouchableOpacity>
-          ))}
+          </Animated.View>
         </ScrollView>
-        <TouchableOpacity style={[styles.salvar, { backgroundColor: tipo === 'receita' ? '#0D9488' : '#E11D48' }]} onPress={salvar} disabled={salvando}>
-          <Text style={styles.salvarTexto}>{salvando ? 'Salvando...' : `✓ Adicionar ${tipo === 'receita' ? 'Receita' : 'Despesa'}`}</Text>
-        </TouchableOpacity>
-      </Animated.View></View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalScroll: { flex: 1 },
+  modalScrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
   card: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
   titulo: { fontSize: 20, fontWeight: 'bold' },

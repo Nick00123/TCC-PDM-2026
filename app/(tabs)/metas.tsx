@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { Check, Plus, Target, Trash2 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Alert, Animated, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Animated, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ModalDeposito, ModalNovaMeta } from '../../components/MetasModais';
 import type { Meta } from '../../types';
 import { formatarMoeda } from '../../utils/formatacao';
@@ -231,7 +231,11 @@ export default function Metas() {
   }
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+    >
 
       {/* Cabeçalho */}
       <View style={styles.header}>
