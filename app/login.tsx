@@ -23,6 +23,7 @@ import {
   headersAutenticados,
   salvarSessao,
 } from '../utils/sessao';
+import { validarEmail, validarEntradaTexto, validarSenhaForte } from '../utils/validacaoSeguranca';
 
 // Converte mensagens técnicas da autenticação em textos compreensíveis para a pessoa.
 // Recebe o corpo de erro da API; retorna uma mensagem pronta para Alert.
@@ -36,11 +37,13 @@ function formatarMensagemDeErro(detalhesErroRecebidos: any): string {
   if (textoDoErro.includes('already registered') || textoDoErro.includes('user_already_exists')) {
     return 'Este e-mail já está cadastrado.';
   }
-  if (textoDoErro.includes('at least 6 characters')) return 'A senha deve ter pelo menos 6 caracteres.';
+  if (textoDoErro.includes('at least 6 characters') || textoDoErro.includes('weak_password')) {
+    return 'A senha deve atender aos requisitos de segurança.';
+  }
   if (textoDoErro.includes('rate limit')) return 'Muitas tentativas. Aguarde e tente novamente.';
   if (textoDoErro.includes('weak_password')) return 'A senha é muito fraca.';
 
-  return mensagemRecebida || 'Não foi possível concluir a operação. Tente novamente.';
+  return 'Não foi possível concluir a operação. Tente novamente.';
 }
 
 // Gerencia login, cadastro e solicitação de redefinição de senha.
@@ -65,9 +68,26 @@ export default function Login() {
       Alert.alert("Erro", "Preencha os campos!");
       return;
     }
+    const validacaoEmail = validarEmail(email);
+    if (!validacaoEmail.valida) {
+      Alert.alert('Dados inválidos', validacaoEmail.mensagem);
+      return;
+    }
     if (modoAutenticacao === 'criar' && !nomeCompleto.trim()) {
       Alert.alert('Erro', 'Preencha o nome!');
       return;
+    }
+    if (modoAutenticacao === 'criar') {
+      const validacaoNome = validarEntradaTexto(nomeCompleto, 80);
+      if (!validacaoNome.valida) {
+        Alert.alert('Dados inválidos', validacaoNome.mensagem);
+        return;
+      }
+      const validacaoSenha = validarSenhaForte(senha);
+      if (!validacaoSenha.valida) {
+        Alert.alert('Senha inválida', validacaoSenha.mensagem);
+        return;
+      }
     }
 
     setProcessandoAutenticacao(true);
@@ -227,26 +247,24 @@ export default function Login() {
               <Pressable
                 style={styles.link}
                 onPress={async () => {
-                  if (!email) {
+                  const validacaoEmail = validarEmail(email);
+                  if (!validacaoEmail.valida) {
                     Alert.alert('Esqueci minha senha', 'Digite seu e-mail acima para receber o link de redefinição.');
                     return;
                   }
                   try {
                     const urlRetornoCodificada = encodeURIComponent(Linking.createURL('/reset'));
-                    const { ok, corpo: dadosDaResposta } = await enviarAutenticacao(
+                    await enviarAutenticacao(
                       `recover?redirect_to=${urlRetornoCodificada}`,
                       { email: email.trim().toLowerCase() }
                     );
-
-                    if (!ok) {
-                      Alert.alert('Erro', formatarMensagemDeErro(dadosDaResposta));
-                      return;
-                    }
-
-                    Alert.alert('E-mail enviado!', `Enviamos um link de redefinição de senha para ${email}. Verifique sua caixa de entrada.`);
                   } catch {
-                    Alert.alert('Erro', 'Não foi possível enviar o link. Tente novamente.');
+                    // Não informamos se o endereço existe ou se houve falha no servidor.
                   }
+                  Alert.alert(
+                    'Verifique seu e-mail',
+                    'Se este e-mail estiver cadastrado, enviaremos instruções para redefinir a senha.'
+                  );
                 }}
               >
                 <Text style={styles.linkTexto}>Esqueci minha senha</Text>
@@ -262,7 +280,7 @@ export default function Login() {
                   placeholder="Como quer ser chamado?"
                   placeholderTextColor="#94A3B8"
                   value={nomeCompleto}
-                  onChangeText={setNomeCompleto}
+                  onChangeText={(textoDigitado) => setNomeCompleto(textoDigitado.slice(0, 80))}
                 />
               </View>
 
@@ -274,7 +292,7 @@ export default function Login() {
                   placeholder="Seu melhor e-mail"
                   placeholderTextColor="#94A3B8"
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(textoDigitado) => setEmail(textoDigitado.slice(0, 254))}
                   autoCapitalize="none"
                   keyboardType="email-address"
                   autoCorrect={false}
@@ -286,7 +304,7 @@ export default function Login() {
                 <Lock size={18} color="#94A3B8" style={styles.inputIcone} />
                 <TextInput
                   style={styles.input}
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder="Mínimo 12 caracteres"
                   placeholderTextColor="#94A3B8"
                   secureTextEntry={!mostrarSenha}
                   value={senha}

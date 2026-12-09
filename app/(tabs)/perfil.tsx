@@ -33,6 +33,7 @@ import {
 } from '../../utils/sessao';
 import { estiloEntradaCascata, useAnimacaoCascata, useAnimacaoModal } from '../../utils/animacoes';
 import { enviarFotoPerfil, obterUrlFotoPerfil } from '../../utils/storagePerfil';
+import { validarEntradaTexto } from '../../utils/validacaoSeguranca';
 
 const CATEGORIAS_FEEDBACK: OpcaoFeedback[] = [
   { chave: 'sugestao', icone: Lightbulb, label: 'Sugestão' },
@@ -135,6 +136,11 @@ export default function Perfil() {
     }
     if (nomeAtualizado.length > 80) {
       Alert.alert('Nome muito longo', 'O nome deve ter no máximo 80 caracteres.');
+      return;
+    }
+    const validacaoNome = validarEntradaTexto(nomeAtualizado, 80);
+    if (!validacaoNome.valida) {
+      Alert.alert('Dados inválidos', validacaoNome.mensagem);
       return;
     }
     if (!usuario || salvandoPerfil) return;
@@ -317,6 +323,11 @@ export default function Perfil() {
     const mensagemFeedback = feedback.trim();
     if (!mensagemFeedback) {
       Alert.alert('Atenção', 'Escreva sua mensagem antes de enviar.');
+      return;
+    }
+    const validacaoFeedback = validarEntradaTexto(mensagemFeedback, 2000);
+    if (!validacaoFeedback.valida) {
+      Alert.alert('Dados inválidos', validacaoFeedback.mensagem);
       return;
     }
     setEnviandoFeedback(true);
@@ -510,7 +521,7 @@ export default function Perfil() {
           placeholder="Escreva sua ideia de melhoria, sugestão ou relato de bug..."
           placeholderTextColor="#999"
           value={feedback}
-          onChangeText={setFeedback}
+          onChangeText={(textoDigitado) => setFeedback(textoDigitado.slice(0, 2000))}
           multiline
         />
 
@@ -611,7 +622,7 @@ export default function Perfil() {
               <TextInput
                 style={[styles.campoNome, { color: coresTema.text, borderColor: coresTema.border, backgroundColor: coresTema.sectionBg }]}
                 value={nomeEmEdicao}
-                onChangeText={setNomeEmEdicao}
+                onChangeText={(textoDigitado) => setNomeEmEdicao(textoDigitado.slice(0, 80))}
                 placeholder="Seu nome"
                 placeholderTextColor="#999"
                 maxLength={80}

@@ -51,6 +51,19 @@ O app foi desenvolvido com **Expo**, **React Native** e **TypeScript**. A autent
 - Supabase Auth, Database, Storage e Edge Functions
 - Victory Native para gráficos
 
+## Segurança das senhas e configurações externas
+
+O aplicativo mobile exige senha com pelo menos 12 caracteres, incluindo letra, número e símbolo. Essa regra também está aplicada ao cadastro e à redefinição de senha.
+
+No painel do Supabase, configure:
+
+- **Authentication > Passwords**: mínimo de 12 caracteres.
+- Se disponível no projeto, habilite a verificação de senha vazada ou fraca.
+- **URL Configuration**: mantenha o deep link do aplicativo apontando para `/reset`.
+- Confirme que as variáveis `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` estão configuradas no ambiente.
+
+A validação do app complementa, mas não substitui, a política configurada no Supabase.
+
 ## Como executar
 
 ### Pré-requisitos

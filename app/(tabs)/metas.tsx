@@ -8,6 +8,7 @@ import { formatarMoeda } from '../../utils/formatacao';
 import { atualizarProgressoDaMeta, buscarMetas, consultarValoresAtuaisDaMeta, criarMeta, excluirMeta as excluirMetaNoBanco } from '../../utils/requisicoes';
 import { headersAutenticados, obterUsuarioDaSessao } from '../../utils/sessao';
 import { estiloEntradaCascata, useAnimacaoCascata } from '../../utils/animacoes';
+import { validarEntradaTexto } from '../../utils/validacaoSeguranca';
 
 // Carrega, cria, exclui e atualiza o progresso das metas do usuário.
 // Usa callbacks dos modais para executar as operações e atualizar a lista exibida.
@@ -100,6 +101,11 @@ export default function Metas() {
     const tituloLimpo = titulo.trim();
     if (!tituloLimpo) {
       Alert.alert('Título obrigatório', 'Informe um título para a meta.');
+      return;
+    }
+    const validacaoTitulo = validarEntradaTexto(tituloLimpo, 80);
+    if (!validacaoTitulo.valida) {
+      Alert.alert('Dados inválidos', validacaoTitulo.mensagem);
       return;
     }
 

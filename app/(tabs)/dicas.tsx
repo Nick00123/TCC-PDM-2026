@@ -6,6 +6,7 @@ import type { Dica, Meta, Transacao, Video } from '../../types';
 import { buscarMetas, buscarTransacoes, executarRequisicaoRest, solicitarAnaliseFinanceiraDaIA, buscarVideos } from '../../utils/requisicoes';
 import { headersAutenticados, obterUsuarioDaSessao } from '../../utils/sessao';
 import { estiloEntradaCascata, useAnimacaoCascata, useAnimacaoModal } from '../../utils/animacoes';
+import { contemEntradaSuspeita } from '../../utils/validacaoSeguranca';
 
 // Busca as dicas cadastradas no Supabase para alimentar a central de aprendizado.
 // Não recebe argumentos; retorna as dicas tipadas ou lança erro quando a API falha.
@@ -245,7 +246,9 @@ const carregarVideos = useCallback(async () => {
         <Search size={20} color="#64748B" />
         <TextInput
           value={busca}
-          onChangeText={setBusca}
+          onChangeText={(textoDigitado) => {
+            if (!contemEntradaSuspeita(textoDigitado)) setBusca(textoDigitado.slice(0, 120));
+          }}
           placeholder="Buscar dicas por tema ou categoria"
           placeholderTextColor="#94A3B8"
           style={styles.buscaInput}

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { estiloEntradaCascata, useAnimacaoCascata } from '../utils/animacoes';
 import { endpointAuth, headersPublicos } from '../utils/sessao';
+import { validarSenhaForte } from '../utils/validacaoSeguranca';
 
 // Normaliza parâmetros que o Expo Router pode entregar como texto ou lista.
 // Recebe um parâmetro de rota; retorna o primeiro valor ou undefined.
@@ -51,8 +52,9 @@ export default function RedefinirSenha() {
   const atualizarSenha = async () => {
     // Evito dois cliques tentando salvar a senha ao mesmo tempo.
     if (salvando) return;
-    if (senha.length < 6) {
-      Alert.alert('Senha inválida', 'A senha deve ter pelo menos 6 caracteres.');
+    const validacaoSenha = validarSenhaForte(senha);
+    if (!validacaoSenha.valida) {
+      Alert.alert('Senha inválida', validacaoSenha.mensagem);
       return;
     }
     if (senha !== confirmacaoSenha) {
@@ -103,6 +105,7 @@ export default function RedefinirSenha() {
         <Animated.View style={[styles.card, estiloEntradaCascata(animacoesCartao[0])]}>
           <Text style={styles.titulo}>Redefinir senha</Text>
           <Text style={styles.subtitulo}>Escolha uma nova senha para sua conta.</Text>
+          <Text style={styles.requisitos}>Use 12 ou mais caracteres, com letra, número e símbolo.</Text>
           <TextInput
             style={styles.input}
             placeholder="Nova senha"
@@ -139,6 +142,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 20, padding: 24 },
   titulo: { fontSize: 24, fontWeight: '800', color: '#1E293B' },
   subtitulo: { color: '#64748B', marginTop: 6, marginBottom: 20 },
+  requisitos: { color: '#475569', fontSize: 12, marginBottom: 16 },
   input: {
     backgroundColor: '#F8FAFC',
     borderWidth: 1,

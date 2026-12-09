@@ -56,7 +56,7 @@ export default function FormularioTransacao({ tipo, valor, descricao, categoria,
             {/* Os campos são controlados pela tela de transações. */}
             <TextInput style={styles.inputValor} placeholder="0,00" keyboardType="decimal-pad" value={valor} onChangeText={setValor} />
             <Text style={styles.label}>Descrição</Text>
-            <TextInput style={styles.input} placeholder="Ex: Mercado" value={descricao} onChangeText={setDescricao} />
+            <TextInput style={styles.input} placeholder="Ex: Mercado" value={descricao} onChangeText={(textoDigitado) => setDescricao(textoDigitado.slice(0, 120))} maxLength={120} />
             <Text style={styles.label}>Categoria</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categorias}>
               {/* Cada categoria vira um botãozinho para selecionar. */}

@@ -35,7 +35,7 @@ export function ModalNovaMeta({ visivel, titulo, total, salvando, setTitulo, set
           <Animated.View style={[styles.card, estiloAnimado]}>
             <Text style={styles.titulo}>Nova Meta</Text>
             <Text style={styles.label}>Nome da meta</Text>
-            <TextInput style={styles.input} placeholder="Ex: Viagem para Europa" value={titulo} onChangeText={setTitulo} />
+            <TextInput style={styles.input} placeholder="Ex: Viagem para Europa" value={titulo} onChangeText={(textoDigitado) => setTitulo(textoDigitado.slice(0, 80))} maxLength={80} />
             <Text style={styles.label}>Valor necessário (R$)</Text>
             <TextInput style={styles.input} placeholder="Ex: 8000,00" keyboardType="decimal-pad" value={total} onChangeText={setTotal} />
             <TouchableOpacity style={styles.salvar} onPress={salvar} disabled={salvando}><Text style={styles.salvarTexto}>{salvando ? 'Salvando...' : 'Criar Meta'}</Text></TouchableOpacity>

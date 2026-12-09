@@ -9,6 +9,7 @@ import { buscarTransacoes, criarTransacao, excluirTransacao } from '../../utils/
 import { headersAutenticados, obterUsuarioDaSessao } from '../../utils/sessao';
 import { estiloEntradaCascata, useAnimacaoCascata } from '../../utils/animacoes';
 import { calcularSaldo } from '../../utils/transacoes';
+import { contemEntradaSuspeita, validarEntradaTexto } from '../../utils/validacaoSeguranca';
 
 const CATEGORIAS_RECEITA = ['Salário', 'Investimentos', 'Outros'];
 const CATEGORIAS_DESPESA = ['Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Educação', 'Lazer', 'Outros'];
@@ -159,6 +160,11 @@ export default function Transacoes() {
       Alert.alert('Campos obrigatórios', 'Preencha a descrição e escolha uma categoria.');
       return;
     }
+    const validacaoDescricao = validarEntradaTexto(descricao, 120);
+    if (!validacaoDescricao.valida) {
+      Alert.alert('Dados inválidos', validacaoDescricao.mensagem);
+      return;
+    }
 
     const valorNumerico = Number(valorTransacao.trim().replace(',', '.'));
     if (!valorTransacao.trim() || !Number.isFinite(valorNumerico) || valorNumerico <= 0) {
@@ -266,7 +272,9 @@ export default function Transacoes() {
           style={styles.busca}
           placeholder="Buscar..."
           value={termoBusca}
-          onChangeText={setTermoBusca}
+          onChangeText={(textoDigitado) => {
+            if (!contemEntradaSuspeita(textoDigitado)) setTermoBusca(textoDigitado.slice(0, 120));
+          }}
         />
       </View>
 
