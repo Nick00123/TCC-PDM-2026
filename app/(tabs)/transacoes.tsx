@@ -8,6 +8,7 @@ import { corDaCategoria, formatarData, normalizarData } from '../../utils/format
 import { buscarTransacoes, criarTransacao, excluirTransacao } from '../../utils/requisicoes';
 import { headersAutenticados, obterUsuarioDaSessao } from '../../utils/sessao';
 import { estiloEntradaCascata, useAnimacaoCascata } from '../../utils/animacoes';
+import { calcularSaldo } from '../../utils/transacoes';
 
 const CATEGORIAS_RECEITA = ['Salário', 'Investimentos', 'Outros'];
 const CATEGORIAS_DESPESA = ['Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Educação', 'Lazer', 'Outros'];
@@ -106,11 +107,7 @@ export default function Transacoes() {
     );
 
   // Esse saldo muda conforme o filtro e a busca atuais.
-  const saldoFiltrado = transacoesFiltradas.reduce((saldoAcumulado: number, transacaoAtual: Transacao) => {
-    return transacaoAtual.tipo === 'receita'
-      ? saldoAcumulado + transacaoAtual.valor
-      : saldoAcumulado - transacaoAtual.valor;
-  }, 0);
+  const saldoFiltrado = calcularSaldo(transacoesFiltradas);
 
   const totalReceitasFiltradas = transacoesFiltradas
     .filter((transacaoAtual: Transacao) => transacaoAtual.tipo === 'receita')
