@@ -317,7 +317,7 @@ export function criarHtmlRelatorioPdf({
         <!-- Cabeçalho do relatório com a logo e o e-mail -->
         <header class="cabecalho">
           <div class="marca">
-            <div class="logo-wrap"><img class="logo" src="${logoDataUrl}" alt="Logo EduFinance" /></div>
+            ${logoDataUrl ? `<div class="logo-wrap"><img class="logo" src="${logoDataUrl}" alt="Logo EduFinance" /></div>` : ''}
             <div><p class="nome-app">EduFinance</p><p class="slogan">Organize hoje, planeje amanhã</p></div>
           </div>
           <div class="identificacao">

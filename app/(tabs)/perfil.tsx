@@ -1,4 +1,3 @@
-import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
@@ -239,33 +238,29 @@ export default function Perfil() {
     if (!usuario || gerandoPdf) return;
 
     setGerandoPdf(true);
+    let etapaGeracao = 'carregamento dos dados';
     try {
       // O PDF usa os mesmos dados que aparecem nas outras telas do app.
       const cabecalhosAutenticados = await headersAutenticados();
-      const [transacoesRecebidas, metasRecebidas, logoDataUrl] = await Promise.all([
+      const [transacoesRecebidas, metasRecebidas] = await Promise.all([
         buscarTransacoes(usuario.id, cabecalhosAutenticados),
         buscarMetas(usuario.id, cabecalhosAutenticados),
-        obterLogoRelatorio(),
       ]);
+      let logoDataUrl = '';
+      try {
+        logoDataUrl = await obterLogoRelatorio();
+      } catch (detalhesErroLogo) {
+        console.warn('Logo omitida do relatório PDF:', detalhesErroLogo);
+      }
+
       const htmlRelatorio = criarHtmlRelatorioPdf({
         email: usuario.email,
         transacoes: transacoesRecebidas,
         metas: metasRecebidas,
         logoDataUrl,
       });
-      const arquivoPdf = await Print.printToFileAsync({ html: htmlRelatorio, base64: true });
-      if (!arquivoPdf.base64) {
-        throw new Error('O PDF foi gerado sem conteúdo para compartilhamento.');
-      }
-
-      // A URI temporária do expo-print pode não ser legível pelo expo-sharing
-      // no Expo Go/Android. Este arquivo fica no cache autorizado do aplicativo.
-      const arquivoPdfCompartilhavel = new File(
-        Paths.cache,
-        `relatorio-edufinance-${Date.now()}.pdf`
-      );
-      arquivoPdfCompartilhavel.create({ overwrite: true });
-      await arquivoPdfCompartilhavel.write(arquivoPdf.base64, { encoding: 'base64' });
+      etapaGeracao = 'renderização do arquivo PDF';
+      const arquivoPdf = await Print.printToFileAsync({ html: htmlRelatorio });
 
       try {
         await criarNotificacao(
@@ -283,17 +278,18 @@ export default function Perfil() {
         console.error('Erro ao registrar notificação do relatório:', detalhesErro);
       }
 
+      etapaGeracao = 'compartilhamento do arquivo PDF';
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(arquivoPdfCompartilhavel.uri, {
+        await Sharing.shareAsync(arquivoPdf.uri, {
           mimeType: 'application/pdf',
           dialogTitle: 'Compartilhar relatório EduFinance',
         });
       } else {
-        Alert.alert('Relatório gerado', `O arquivo foi salvo em ${arquivoPdfCompartilhavel.uri}`);
+        Alert.alert('Relatório gerado', 'O PDF foi criado, mas não há um aplicativo disponível para compartilhá-lo.');
       }
     } catch (detalhesErro) {
-      console.error('Erro ao gerar relatório:', detalhesErro);
-      Alert.alert('Erro', 'Não foi possível gerar o relatório agora.');
+      console.error(`Erro na etapa de ${etapaGeracao} do relatório PDF:`, detalhesErro);
+      Alert.alert('Erro', 'Não foi possível concluir o relatório. Verifique sua conexão e tente novamente.');
     } finally {
       setGerandoPdf(false);
     }
